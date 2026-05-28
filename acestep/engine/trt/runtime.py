@@ -1,4 +1,4 @@
-"""TensorRT runtime for the ACE-Step decoder.
+"""TensorRT runtime for the ACE-Step / SA3 decoder (supports stable_audio_3 backend, FP8/int8, refit).
 
 Provides TRTDecoder, a drop-in replacement for model.decoder that runs
 inference through a pre-built TensorRT engine.  Designed to slot directly

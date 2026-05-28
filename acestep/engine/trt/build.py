@@ -30,6 +30,8 @@ Usage:
 
     # Single engine (fine-grained control):
     python -m acestep.engine.trt.build --max-duration 60
+    # SA3 backend (FP8/int8 + refit):
+    python -m acestep.engine.trt.build --backend stable_audio_3 --checkpoint sa3-optimized
     python -m acestep.engine.trt.build --skip-vae --decoder --decoder-mixed --decoder-refit --max-duration 240
 
 Requirements:
@@ -107,9 +109,10 @@ def _dist_version(name: str) -> str | None:
 def _nvidia_smi_summary() -> dict:
     """Best-effort driver/GPU snapshot for engine metadata."""
     try:
+        nvidia_cmd = "nvidia-smi.exe" if platform.system() == "Windows" else "nvidia-smi"
         result = subprocess.run(
             [
-                "nvidia-smi",
+                nvidia_cmd,
                 "--query-gpu=name,driver_version,compute_cap",
                 "--format=csv,noheader",
             ],
@@ -1091,6 +1094,10 @@ def main():
                              "(default: ~/.daydream-scope/models/demon/trt_engines)")
     single.add_argument("--checkpoint", default="acestep-v15-turbo",
                         help="Model checkpoint directory name")
+    single.add_argument("--backend", choices=["acestep", "stable_audio_3"], default="acestep",
+                        help="Model backend: 'acestep' (default) or 'stable_audio_3' "
+                             "(enables FP8/int8 quant + refit for SA3 optimized checkpoint; "
+                             "reuses LoRA refit + windowed VAE)")
     single.add_argument("--skip-onnx", action="store_true",
                         help="Don't fetch or export ONNX. Error if any "
                              "needed ONNX file is missing locally.")
@@ -1139,6 +1146,7 @@ def main():
                         help="Skip VAE engine build")
 
     fp8 = parser.add_argument_group("fp8_mixed options")
+    # SA3 uses same calibration hooks via calibration_hub for int8/FP8 + refit
     fp8.add_argument("--calibration-npz", type=str, default=None,
                      help="Path to calibration .npz (currently informational; "
                           "the FP8 patcher infers stats from "

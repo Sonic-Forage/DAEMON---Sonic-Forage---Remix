@@ -1,4 +1,5 @@
-"""ONNX export and TensorRT engine build for the ACE-Step decoder.
+"""ONNX export and TensorRT engine build for the ACE-Step / SA3 decoder.
+Supports --backend stable_audio_3 (FP8/int8 quant, refit) reusing LoRA refit + windowed VAE.
 
 Export flow:
   1. Wrap decoder in DecoderForExport (fixes Lambda, forces SDPA, no cache)
