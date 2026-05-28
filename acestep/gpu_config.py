@@ -397,3 +397,48 @@ def set_global_gpu_config(config: GPUConfig):
     """Set the global GPU configuration."""
     global _global_gpu_config
     _global_gpu_config = config
+
+
+# =============================================================================
+# SA3 Autonomous Selector (zero-config)
+# =============================================================================
+# Integrates with SUBMODEL_REGISTRY for SA3 model suggestions.
+# Works on first run; no flags needed. Uses DEBUG_MAX_CUDA_VRAM or torch.cuda.
+
+try:
+    from .model_downloader import SUBMODEL_REGISTRY
+except ImportError:
+    SUBMODEL_REGISTRY = {}
+
+
+def get_sa3_autonomous_config() -> dict:
+    """
+    Zero-config SA3 selector.
+    Detects VRAM, picks best variant (optimized/small for <10GB),
+    chooses quant (int8/fp8/fp16), returns ready-to-use config dict.
+    """
+    vram_gb = get_gpu_memory_gb()
+    if vram_gb < 10:
+        variant = "optimized" if "acestep-v15-turbo" in SUBMODEL_REGISTRY else "small"
+        quant = "int8" if vram_gb < 6 else "fp8"
+    else:
+        variant = "default"
+        quant = "fp16"
+
+    # Suggest compatible entry from registry if present
+    suggested_model = None
+    for name in SUBMODEL_REGISTRY:
+        if "turbo" in name or "small" in name.lower() or "optimized" in name.lower():
+            suggested_model = name
+            break
+    if suggested_model is None:
+        suggested_model = list(SUBMODEL_REGISTRY.keys())[0] if SUBMODEL_REGISTRY else "acestep-v15-turbo-shift3"
+
+    return {
+        "vram_gb": round(vram_gb, 1),
+        "sa3_variant": variant,
+        "quant_level": quant,
+        "recommended_model": suggested_model,
+        "config_ready": True,
+        "use_small_for_low_vram": vram_gb < 10,
+    }
