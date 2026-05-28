@@ -12,7 +12,10 @@ This integration adds `backend="stable_audio_3"` support to the DEMON engine. It
 - VAE windowing and dynamic batching
 - Custom wrapper for IP protection (no full upstream code/weights committed)
 
+**Supported models (optimized for small GPUs)**: `small`, `small-sfx`, `medium` (all v3.0). Auto-downloads from Hugging Face on first use. Full Windows compatibility.
+
 See `PLAN_STABLE_AUDIO_3.md` for the complete technical plan, critical files, code reuse, and verification steps.
+See `STABLE_AUDIO_3_REVIEW.md` for the detailed compatibility audit (no blockers found).
 
 ## Setup Instructions
 
@@ -64,6 +67,30 @@ See `PLAN_STABLE_AUDIO_3.md` for the complete technical plan, critical files, co
 - VAE window size (for streaming)
 - LoRA support (via our existing hot-swap system)
 - Custom conditioning curves (reuses existing node system)
+
+## Low-GPU Windows Configuration (Your Hardware)
+For small GPUs, the integration prioritizes the three requested variants:
+
+| Model              | Recommended GPU | VRAM Target (30s) | Use Case                  |
+|--------------------|-----------------|-------------------|---------------------------|
+| `small`            | 6-10 GB        | 6-9 GB            | General music / default   |
+| `small-sfx`        | 6-10 GB        | 5-8 GB            | Short effects & clips     |
+| `medium` + quant   | 10-14 GB       | 10-13 GB          | Higher quality (with opts)|
+
+**Windows auto-download**:
+- Models are fetched automatically via `huggingface_hub` into your `ACESTEP_MODELS_DIR` (defaults to `~/.daydream-scope/models/demon/checkpoints/`).
+- No manual download needed. First run on Windows (PowerShell) will pull the correct files.
+- Set `ACESTEP_MODELS_DIR=Z:\path\to\models` if you want a custom location.
+
+**Recommended launch flags for small GPU**:
+```bash
+uv run python examples/text_to_music.py \
+  --backend stable_audio_3 \
+  --sa3-model small \
+  --quant int8 \
+  --vae-window 3.0 \
+  --accel tensorrt
+```
 
 ## Performance Targets
 - VRAM: <12 GB for 30s+ audio (via quantization + windowing)

@@ -10,7 +10,9 @@ The user wants to incorporate the Stable Audio 3 framework (https://github.com/S
 
 This aligns with DEMON's modular design (`acestep/engine/session.py`, node system, TRT builders in `acestep/engine/trt/`) but SA3 is a full training/inference framework (likely based on diffusion + transformer/VAE for audio). Direct "add it" would bloat the repo and VRAM; we need a lightweight inference-only port.
 
-**Documentation**: See `STABLE_AUDIO_3_MANUAL.md` for setup, usage, configuration, performance targets, and troubleshooting.
+**Documentation**:
+- `STABLE_AUDIO_3_MANUAL.md` — setup, usage, low-GPU config, Windows auto-download.
+- `STABLE_AUDIO_3_REVIEW.md` — full compatibility audit (model variants, Windows, no blockers).
 
 ## Recommended Approach
 1. **Fork/Extract (readonly in this phase)**: Clone SA3 repo locally or copy key inference components (models, pipeline, sampling). Do not commit full repo or weights.
